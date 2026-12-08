@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { BlogData } from "./create/types";
 import { prisma } from "@/app/lib/prisma";
+import { getAllPosts, MarkdownPost } from "@/lib/posts";
 import { Metadata } from "next";
 
 // Enable caching for better performance
@@ -21,6 +22,19 @@ export const metadata: Metadata = {
 
 interface BlogListItem extends BlogData {
   id: string;
+}
+
+function markdownToListItem(post: MarkdownPost): BlogListItem {
+  return {
+    id: post.slug,
+    title: post.title,
+    author: post.author,
+    publishedAt: post.date,
+    readTime: post.readTime,
+    tags: post.tags,
+    featuredImage: "",
+    content: post.content,
+  };
 }
 
 // Server component - no useState, useEffect needed
@@ -63,6 +77,12 @@ export default async function BlogList() {
     error = "Failed to load blogs. Please try again later.";
   }
 
+  // Merge in Markdown-file posts; the DB failure above doesn't hide them.
+  const mdPosts = getAllPosts().map(markdownToListItem);
+  blogs = [...mdPosts, ...blogs].sort(
+    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
+  );
+
   const getExcerpt = (content: string): string => {
     if (!content) return "No preview available...";
 
@@ -95,7 +115,8 @@ export default async function BlogList() {
     }
   };
 
-  if (error) {
+  // Only block on the DB error when there is nothing else to show.
+  if (error && blogs.length === 0) {
     return (
       <div className="max-w-6xl mx-auto px-6 py-12">
         <div className="text-center">

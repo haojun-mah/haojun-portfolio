@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/app/lib/prisma";
+import { getAllPosts, getPostBySlug } from "@/lib/posts";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -9,20 +10,20 @@ import remarkGfm from "remark-gfm";
 export const revalidate = 60; // Revalidate every 60 seconds
 export const dynamicParams = true; // Allow new dynamic routes
 
-// Generate static params for existing blogs
+// Generate static params for markdown posts plus existing DB blogs
 export async function generateStaticParams() {
+  const markdownParams = getAllPosts().map((post) => ({ id: post.slug }));
+
   try {
     const blogs = await prisma.blog.findMany({
       select: { id: true },
       take: 10, // Limit to most recent 10 blogs for build time
     });
 
-    return blogs.map((blog) => ({
-      id: blog.id,
-    }));
+    return [...markdownParams, ...blogs.map((blog) => ({ id: blog.id }))];
   } catch (error) {
     console.error("Error generating static params:", error);
-    return [];
+    return markdownParams;
   }
 }
 
@@ -44,6 +45,21 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }) {
   const resolvedParams = await params;
+
+  // Markdown posts win over DB rows for the same slug.
+  const markdownPost = getPostBySlug(resolvedParams.id);
+  if (markdownPost) {
+    return {
+      title: markdownPost.title,
+      description: markdownPost.excerpt,
+      openGraph: {
+        title: markdownPost.title,
+        description: markdownPost.excerpt,
+        type: "article",
+        publishedTime: markdownPost.date,
+      },
+    };
+  }
 
   try {
     const blog = await prisma.blog.findUnique({
@@ -80,28 +96,45 @@ export default async function BlogReadPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const resolvedParams = await params;
   let blog: BlogData | null = null;
 
-  try {
-    const resolvedParams = await params;
-    const blogData = await prisma.blog.findUnique({
-      where: { id: resolvedParams.id },
-    });
-
-    if (!blogData) {
-      notFound(); // This will show the 404 page
-    }
-
+  // Markdown posts resolve first; everything else falls through to the DB.
+  const markdownPost = getPostBySlug(resolvedParams.id);
+  if (markdownPost) {
     blog = {
-      id: blogData.id,
-      title: blogData.title,
-      author: blogData.author,
-      publishedAt: blogData.publishedAt.toISOString(),
-      readTime: blogData.readTime,
-      tags: blogData.tags,
-      featuredImage: blogData.featuredImage,
-      content: blogData.content,
+      id: markdownPost.slug,
+      title: markdownPost.title,
+      author: markdownPost.author,
+      publishedAt: markdownPost.date,
+      readTime: markdownPost.readTime,
+      tags: markdownPost.tags,
+      featuredImage: "",
+      content: markdownPost.content,
     };
+  }
+
+  try {
+    if (!blog) {
+      const blogData = await prisma.blog.findUnique({
+        where: { id: resolvedParams.id },
+      });
+
+      if (!blogData) {
+        notFound(); // This will show the 404 page
+      }
+
+      blog = {
+        id: blogData.id,
+        title: blogData.title,
+        author: blogData.author,
+        publishedAt: blogData.publishedAt.toISOString(),
+        readTime: blogData.readTime,
+        tags: blogData.tags,
+        featuredImage: blogData.featuredImage,
+        content: blogData.content,
+      };
+    }
   } catch (error) {
     console.error("Error fetching blog:", error);
     notFound();
