@@ -153,100 +153,91 @@ export default async function BlogReadPage({
   }
 
   return (
-    <article className="max-w-4xl mx-auto px-6 py-12">
-      {/* Navigation */}
-      <div className="mb-8">
+    <main className="theme-light font-geist min-h-screen bg-background text-foreground">
+      <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20 pb-24 sm:pb-28">
+        {/* Navigation */}
         <Link
           href="/blog"
-          className="text-primary hover:text-primary/80 font-medium inline-flex items-center gap-2"
+          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8 sm:mb-10"
         >
-          ← Back to Blog
+          ← Back to blog
         </Link>
-      </div>
 
-      {/* Header */}
-      <header className="mb-12">
-        {/* Tags */}
-        {blog.tags && blog.tags.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-6">
-            {blog.tags.map((tag, index) => (
-              <span
-                key={index}
-                className="px-3 py-1 bg-primary text-primary-foreground rounded-full text-sm font-medium"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* Title */}
-        <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6 leading-tight">
-          {blog.title}
-        </h1>
-
-        {/* Meta Information */}
-        <div className="flex flex-wrap items-center gap-6 text-muted-foreground mb-8 pb-8 border-b border-border">
-          <div className="flex items-center gap-2">
-            <span>By</span>
-            <span className="font-medium text-foreground">{blog.author}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span>Published</span>
-            <span className="font-medium">{formatDate(blog.publishedAt)}</span>
-          </div>
-          {blog.readTime && (
-            <div className="flex items-center gap-2">
-              <span>{blog.readTime}</span>
+        {/* Header */}
+        <header className="border-b border-border pb-8 sm:pb-10 mb-10 sm:mb-12">
+          {/* Tags */}
+          {blog.tags && blog.tags.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-5">
+              {blog.tags.map((tag, index) => (
+                <span
+                  key={index}
+                  className="px-2 py-0.5 border border-border text-muted-foreground rounded text-xs"
+                >
+                  {tag}
+                </span>
+              ))}
             </div>
+          )}
+
+          {/* Title */}
+          <h1 className="font-newsreader text-3xl sm:text-4xl md:text-5xl font-bold leading-tight tracking-tighter">
+            {blog.title}
+          </h1>
+
+          {/* Meta Information */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground mt-5">
+            <span>
+              <span className="text-foreground">{blog.author}</span>
+            </span>
+            <span aria-hidden>·</span>
+            <time>{formatDate(blog.publishedAt)}</time>
+            {blog.readTime && (
+              <>
+                <span aria-hidden>·</span>
+                <span>{blog.readTime}</span>
+              </>
+            )}
+          </div>
+
+          {/* Featured Image */}
+          {blog.featuredImage && (
+            <div className="mt-8">
+              <img
+                src={blog.featuredImage}
+                alt={blog.title}
+                className="w-full h-64 md:h-96 object-cover rounded-lg border border-border"
+              />
+            </div>
+          )}
+        </header>
+
+        {/* Content */}
+        <div className="blog-prose">
+          {blog.content ? (
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+              {blog.content}
+            </ReactMarkdown>
+          ) : (
+            <p className="text-muted-foreground italic">
+              No content available for this blog post.
+            </p>
           )}
         </div>
 
-        {/* Featured Image */}
-        {blog.featuredImage && (
-          <div className="mb-12">
-            <img
-              src={blog.featuredImage}
-              alt={blog.title}
-              className="w-full h-64 md:h-96 object-cover rounded-lg shadow-lg"
-            />
-          </div>
-        )}
-      </header>
-
-      {/* Content */}
-      <div className="prose prose-lg dark:prose-invert max-w-none">
-        {blog.content ? (
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>
-            {blog.content}
-          </ReactMarkdown>
-        ) : (
-          <p className="text-muted-foreground italic">
-            No content available for this blog post.
+        {/* Footer */}
+        <footer className="mt-16 pt-8 border-t border-border flex flex-wrap items-center justify-between gap-4">
+          <p className="text-sm text-muted-foreground">
+            Published by <span className="text-foreground">{blog.author}</span>{" "}
+            on {formatDate(blog.publishedAt)}
           </p>
-        )}
-      </div>
-
-      {/* Footer */}
-      <footer className="mt-16 pt-8 border-t border-border">
-        <div className="flex justify-between items-center">
-          <div>
-            <p className="text-sm text-muted-foreground">
-              Published by{" "}
-              <span className="font-medium text-foreground">{blog.author}</span>
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {formatDate(blog.publishedAt)}
-            </p>
-          </div>
           <Link
             href="/blog"
-            className="bg-secondary text-secondary-foreground px-4 py-2 rounded-md hover:bg-secondary/80 transition-colors"
+            className="px-5 py-2.5 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition"
           >
-            More Posts
+            More posts
           </Link>
-        </div>
-      </footer>
-    </article>
+        </footer>
+      </article>
+    </main>
   );
 }
