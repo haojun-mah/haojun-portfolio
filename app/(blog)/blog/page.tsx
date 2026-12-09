@@ -134,16 +134,10 @@ export default async function BlogList() {
     <main className="theme-light font-geist min-h-screen bg-background text-foreground">
       <div className="max-w-7xl px-4 sm:px-6 mx-auto pt-16 sm:pt-20 pb-24 sm:pb-28">
         {/* Header */}
-        <header className="space-y-4 sm:space-y-6 border-b border-border pb-8 sm:pb-10">
+        <header className="border-b border-border pb-8 sm:pb-10">
           <h1 className="font-newsreader text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight tracking-tighter">
             Blog
           </h1>
-          <p className="text-base sm:text-xl text-muted-foreground max-w-prose">
-            Hao Jun&apos;s Ramblings and Thoughts
-          </p>
-          <p className="text-sm text-muted-foreground">
-            {blogs.length} {blogs.length === 1 ? "post" : "posts"} published
-          </p>
         </header>
 
         {/* Post list */}
