@@ -118,18 +118,31 @@ html:has(.theme-light) {
 
 /* Blog type. Scoped classes so the rest of the site keeps its default fonts. */
 .font-newsreader {
-  font-family: var(--font-newsreader), ui-serif, Georgia, serif;
+  font-family: var(--font-newsreader), "Times New Roman", Times, ui-serif, Georgia, serif;
 }
 
 .font-geist {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Blog pages mirror the hand-written HTML homepage: Times New Roman, 16px,
+   1.5 line-height, centred headings. Applied inside .theme-light so the rest
+   of the site keeps its own faces. */
+.theme-light .font-geist {
+  font-family: "Times New Roman", Times, serif;
+}
+
+.theme-light h1,
+.theme-light .font-newsreader {
+  text-align: center;
+}
+
 /* Article body. @tailwindcss/typography is not registered in this Tailwind 4
    setup, so the markdown stream gets explicit rules built on the site tokens. */
 .blog-prose {
-  font-size: 1.0625rem;
-  line-height: 1.75;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 1rem;
+  line-height: 1.5;
   color: var(--foreground);
 }
 
@@ -141,12 +154,12 @@ html:has(.theme-light) {
 .blog-prose h2,
 .blog-prose h3,
 .blog-prose h4 {
-  font-family: var(--font-newsreader), ui-serif, Georgia, serif;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-family: "Times New Roman", Times, serif;
+  font-weight: 700;
+  letter-spacing: normal;
   line-height: 1.3;
-  margin-top: 2em;
-  margin-bottom: 0.6em;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
 }
 
 .blog-prose h1 {
@@ -258,6 +271,12 @@ html:has(.theme-light) {
 }
 
 /* Remove prefers-color-scheme overrides to avoid conflicting with class-based theming */
+
+/* Blog pages drop the bottom dock navbar entirely — they navigate with plain
+   text links instead. The dock is the fixed element from the root layout. */
+html:has(.theme-light) .pointer-events-none.fixed.inset-x-0.bottom-0 {
+  display: none;
+}
 
 body {
   background: var(--background);

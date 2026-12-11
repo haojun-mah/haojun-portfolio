@@ -1,6 +1,5 @@
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { BlogData } from "./create/types";
 import { prisma } from "@/app/lib/prisma";
 import { getAllPosts, MarkdownPost } from "@/lib/posts";
@@ -84,26 +83,6 @@ export default async function BlogList() {
       new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
   );
 
-  const getExcerpt = (content: string): string => {
-    if (!content) return "No preview available...";
-
-    // Simple basic text extraction from markdown string
-    // remove markdown image links
-    let plainText = content.replace(/!\[.*?\]\(.*?\)/g, "");
-    // remove standard links
-    plainText = plainText.replace(/\[(.*?)\]\(.*?\)/g, "$1");
-    // remove markdown headers
-    plainText = plainText.replace(/#+\s/g, "");
-    // remove bold/italic
-    plainText = plainText.replace(/(\*|_)/g, "");
-
-    plainText = plainText.trim();
-
-    return plainText.length > 150
-      ? plainText.substring(0, 150) + "..."
-      : plainText || "No preview available...";
-  };
-
   const formatDate = (dateString: string): string => {
     try {
       return new Date(dateString).toLocaleDateString("en-US", {
@@ -132,86 +111,45 @@ export default async function BlogList() {
 
   return (
     <main className="theme-light font-geist min-h-screen bg-background text-foreground">
-      <div className="max-w-7xl px-4 sm:px-6 mx-auto pt-16 sm:pt-20 pb-24 sm:pb-28">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20 pb-24 sm:pb-28">
+        {/* Back link, plain text like the HTML homepage nav */}
+        <nav className="mb-10 text-center">
+          <Link
+            href="/home"
+            className="text-muted-foreground hover:text-foreground hover:underline underline-offset-4 transition-colors"
+          >
+            home
+          </Link>
+        </nav>
+
         {/* Header */}
         <header className="border-b border-border pb-8 sm:pb-10">
-          <h1 className="font-newsreader text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight tracking-tighter">
+          <h1 className="font-newsreader text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight tracking-tighter text-center">
             Blog
           </h1>
         </header>
 
-        {/* Post list */}
+        {/* Post list — one article per line, single row each */}
         {blogs.length === 0 ? (
           <div className="py-12" />
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12">
+          <div>
             {blogs.map((blog) => (
               <article
                 key={blog.id}
-                className="group border-b border-border py-8 sm:py-10"
+                className="group border-b border-border py-6 sm:py-8 flex flex-wrap items-baseline gap-x-6 gap-y-1"
               >
-                {/* Featured Image */}
-                {blog.featuredImage && (
+                <time className="shrink-0 w-32 text-sm text-muted-foreground tabular-nums">
+                  {formatDate(blog.publishedAt)}
+                </time>
+                <h2 className="font-newsreader text-xl sm:text-2xl font-semibold tracking-tight min-w-0 flex-1">
                   <Link
                     href={`/blog/${blog.id}`}
-                    className="block relative h-48 mb-6 overflow-hidden rounded-lg border border-border"
-                  >
-                    <Image
-                      src={blog.featuredImage}
-                      alt={blog.title}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-300"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    />
-                  </Link>
-                )}
-
-                {/* Meta */}
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-muted-foreground">
-                  <time>{formatDate(blog.publishedAt)}</time>
-                  {blog.readTime && (
-                    <>
-                      <span aria-hidden>·</span>
-                      <span>{blog.readTime}</span>
-                    </>
-                  )}
-                  <span aria-hidden>·</span>
-                  <span>{blog.author}</span>
-                </div>
-
-                {/* Title */}
-                <h2 className="font-newsreader text-2xl sm:text-3xl font-semibold tracking-tight mt-3">
-                  <Link
-                    href={`/blog/${blog.id}`}
-                    className="hover:text-primary transition-colors"
+                    className="hover:text-primary hover:underline underline-offset-4 decoration-border transition-colors"
                   >
                     {blog.title}
                   </Link>
                 </h2>
-
-                {/* Excerpt */}
-                <p className="text-muted-foreground text-sm sm:text-base leading-relaxed mt-3 max-w-prose">
-                  {getExcerpt(blog.content)}
-                </p>
-
-                {/* Tags */}
-                {blog.tags && blog.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mt-4">
-                    {blog.tags.slice(0, 3).map((tag, index) => (
-                      <span
-                        key={index}
-                        className="px-2 py-0.5 border border-border text-muted-foreground rounded text-xs"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                    {blog.tags.length > 3 && (
-                      <span className="px-2 py-0.5 text-muted-foreground rounded text-xs">
-                        +{blog.tags.length - 3} more
-                      </span>
-                    )}
-                  </div>
-                )}
               </article>
             ))}
           </div>

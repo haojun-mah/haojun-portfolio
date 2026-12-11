@@ -155,13 +155,24 @@ export default async function BlogReadPage({
   return (
     <main className="theme-light font-geist min-h-screen bg-background text-foreground">
       <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20 pb-24 sm:pb-28">
-        {/* Navigation */}
-        <Link
-          href="/blog"
-          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8 sm:mb-10"
-        >
-          ← Back to blog
-        </Link>
+        {/* Navigation — plain text, like the HTML homepage nav */}
+        <nav className="mb-10 text-center">
+          <Link
+            href="/home"
+            className="text-muted-foreground hover:text-foreground hover:underline underline-offset-4 transition-colors"
+          >
+            home
+          </Link>
+          <span className="text-muted-foreground" aria-hidden>
+            |
+          </span>
+          <Link
+            href="/blog"
+            className="text-muted-foreground hover:text-foreground hover:underline underline-offset-4 transition-colors"
+          >
+            all posts
+          </Link>
+        </nav>
 
         {/* Header */}
         <header className="border-b border-border pb-8 sm:pb-10 mb-10 sm:mb-12">
@@ -184,19 +195,9 @@ export default async function BlogReadPage({
             {blog.title}
           </h1>
 
-          {/* Meta Information */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground mt-5">
-            <span>
-              <span className="text-foreground">{blog.author}</span>
-            </span>
-            <span aria-hidden>·</span>
+          {/* Meta Information — date only, no byline or read-time */}
+          <div className="text-sm text-muted-foreground mt-5">
             <time>{formatDate(blog.publishedAt)}</time>
-            {blog.readTime && (
-              <>
-                <span aria-hidden>·</span>
-                <span>{blog.readTime}</span>
-              </>
-            )}
           </div>
 
           {/* Featured Image */}
@@ -224,17 +225,13 @@ export default async function BlogReadPage({
           )}
         </div>
 
-        {/* Footer */}
-        <footer className="mt-16 pt-8 border-t border-border flex flex-wrap items-center justify-between gap-4">
-          <p className="text-sm text-muted-foreground">
-            Published by <span className="text-foreground">{blog.author}</span>{" "}
-            on {formatDate(blog.publishedAt)}
-          </p>
+        {/* Footer — plain text link back to the index */}
+        <footer className="mt-16 pt-8 border-t border-border text-center">
           <Link
             href="/blog"
-            className="px-5 py-2.5 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition"
+            className="text-muted-foreground hover:text-foreground hover:underline underline-offset-4 transition-colors"
           >
-            More posts
+            all posts
           </Link>
         </footer>
       </article>
