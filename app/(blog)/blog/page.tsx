@@ -95,13 +95,29 @@ export default async function BlogList() {
     }
   };
 
+  const getExcerpt = (content: string): string => {
+    if (!content) return "No preview available";
+
+    // Plain-text teaser from the markdown body: strip images, links,
+    // headings, emphasis, then cap the length.
+    let plainText = content.replace(/!\[.*?\]\(.*?\)/g, "");
+    plainText = plainText.replace(/\[(.*?)\]\(.*?\)/g, "$1");
+    plainText = plainText.replace(/#+\s/g, "");
+    plainText = plainText.replace(/(\*|_|`)/g, "");
+    plainText = plainText.replace(/\s+/g, " ").trim();
+
+    return plainText.length > 160
+      ? plainText.substring(0, 160) + "..."
+      : plainText || "No preview available";
+  };
+
   // Only block on the DB error when there is nothing else to show.
   if (error && blogs.length === 0) {
     return (
       <main className="theme-light font-geist min-h-screen bg-background text-foreground">
         <div className="max-w-7xl px-4 sm:px-6 mx-auto pt-16 sm:pt-20 pb-12 sm:pb-16">
           <h1 className="font-newsreader text-3xl sm:text-4xl md:text-5xl font-bold tracking-tighter">
-            Blog
+            Hao Jun&apos;s Ramblings
           </h1>
           <p className="text-destructive mt-4">{error}</p>
         </div>
@@ -125,11 +141,11 @@ export default async function BlogList() {
         {/* Header */}
         <header className="border-b border-border pb-8 sm:pb-10">
           <h1 className="font-newsreader text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight tracking-tighter text-center">
-            Blog
+            Hao Jun&apos;s Ramblings
           </h1>
         </header>
 
-        {/* Post list — one article per line, single row each */}
+        {/* Post list — one article per line, title over a faded teaser */}
         {blogs.length === 0 ? (
           <div className="py-12" />
         ) : (
@@ -137,12 +153,9 @@ export default async function BlogList() {
             {blogs.map((blog) => (
               <article
                 key={blog.id}
-                className="group border-b border-border py-6 sm:py-8 flex flex-wrap items-baseline gap-x-6 gap-y-1"
+                className="group border-b border-border py-6 sm:py-8"
               >
-                <time className="shrink-0 w-32 text-sm text-muted-foreground tabular-nums">
-                  {formatDate(blog.publishedAt)}
-                </time>
-                <h2 className="font-newsreader text-xl sm:text-2xl font-semibold tracking-tight min-w-0 flex-1">
+                <h2 className="font-newsreader text-xl sm:text-2xl font-semibold tracking-tight">
                   <Link
                     href={`/blog/${blog.id}`}
                     className="hover:text-primary hover:underline underline-offset-4 decoration-border transition-colors"
@@ -150,6 +163,9 @@ export default async function BlogList() {
                     {blog.title}
                   </Link>
                 </h2>
+                <p className="text-muted-foreground text-sm sm:text-base leading-relaxed mt-2 excerpt-fade">
+                  {getExcerpt(blog.content)}
+                </p>
               </article>
             ))}
           </div>
