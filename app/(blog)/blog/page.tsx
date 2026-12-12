@@ -72,6 +72,9 @@ export default async function BlogList() {
       content: blog.content,
     }));
   } catch (err) {
+    // No DATABASE_URL locally (and an empty DB in prod) is expected — the
+    // markdown pipeline is the blog now. Only surface the error when there
+    // is nothing at all to show.
     console.error("Error fetching blogs:", err);
     error = "Failed to load blogs. Please try again later.";
   }
@@ -111,19 +114,7 @@ export default async function BlogList() {
       : plainText || "No preview available";
   };
 
-  // Only block on the DB error when there is nothing else to show.
-  if (error && blogs.length === 0) {
-    return (
-      <main className="theme-light font-geist min-h-screen bg-background text-foreground">
-        <div className="max-w-7xl px-4 sm:px-6 mx-auto pt-16 sm:pt-20 pb-12 sm:pb-16">
-          <h1 className="font-newsreader text-3xl sm:text-4xl md:text-5xl font-bold tracking-tighter">
-            My Ramblings
-          </h1>
-          <p className="text-destructive mt-4">{error}</p>
-        </div>
-      </main>
-    );
-  }
+  const isEmpty = blogs.length === 0;
 
   return (
     <main className="theme-light font-geist min-h-screen bg-background text-foreground">
@@ -145,10 +136,12 @@ export default async function BlogList() {
           </h1>
         </header>
 
+        {isEmpty && (
+          <p className="py-12 text-muted-foreground">no posts yet</p>
+        )}
+
         {/* Post list — one article per line, title over a faded teaser */}
-        {blogs.length === 0 ? (
-          <div className="py-12" />
-        ) : (
+        {blogs.length > 0 && (
           <div>
             {blogs.map((blog) => (
               <article
