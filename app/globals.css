@@ -125,23 +125,19 @@ html:has(.theme-light) {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Blog pages mirror the hand-written HTML homepage: Times New Roman, 16px,
-   1.5 line-height, centred headings. Applied inside .theme-light so the rest
-   of the site keeps its own faces. */
+/* Blog pages mirror the hand-written HTML homepage: Times New Roman, 15px,
+   1.5 line-height. Applied inside .theme-light so the rest of the site keeps
+   its own faces. Headings stay flush left (per owner). */
 .theme-light .font-geist {
   font-family: "Times New Roman", Times, serif;
-}
-
-.theme-light h1,
-.theme-light .font-newsreader {
-  text-align: center;
+  font-size: 0.9375rem;
 }
 
 /* Article body. @tailwindcss/typography is not registered in this Tailwind 4
    setup, so the markdown stream gets explicit rules built on the site tokens. */
 .blog-prose {
   font-family: "Times New Roman", Times, serif;
-  font-size: 1rem;
+  font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--foreground);
 }

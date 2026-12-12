@@ -117,7 +117,7 @@ export default async function BlogList() {
       <main className="theme-light font-geist min-h-screen bg-background text-foreground">
         <div className="max-w-7xl px-4 sm:px-6 mx-auto pt-16 sm:pt-20 pb-12 sm:pb-16">
           <h1 className="font-newsreader text-3xl sm:text-4xl md:text-5xl font-bold tracking-tighter">
-            Hao Jun&apos;s Ramblings
+            My Ramblings
           </h1>
           <p className="text-destructive mt-4">{error}</p>
         </div>
@@ -140,8 +140,8 @@ export default async function BlogList() {
 
         {/* Header */}
         <header className="border-b border-border pb-8 sm:pb-10">
-          <h1 className="font-newsreader text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight tracking-tighter text-center">
-            Hao Jun&apos;s Ramblings
+          <h1 className="font-newsreader text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight tracking-tighter text-left">
+            My Ramblings
           </h1>
         </header>
 
