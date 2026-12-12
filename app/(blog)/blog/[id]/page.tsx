@@ -2,27 +2,28 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/app/lib/prisma";
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import { getAllPosts, getPostBySlug } from "@/lib/posts";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 // Enable static generation and caching
 export const revalidate = 60; // Revalidate every 60 seconds
 export const dynamicParams = true; // Allow new dynamic routes
 
-// Generate static params for existing blogs
+// Generate static params for markdown posts plus existing DB blogs
 export async function generateStaticParams() {
+  const markdownParams = getAllPosts().map((post) => ({ id: post.slug }));
+
   try {
     const blogs = await prisma.blog.findMany({
       select: { id: true },
-      take: 10 // Limit to most recent 10 blogs for build time
+      take: 10, // Limit to most recent 10 blogs for build time
     });
 
-    return blogs.map((blog) => ({
-      id: blog.id,
-    }));
+    return [...markdownParams, ...blogs.map((blog) => ({ id: blog.id }))];
   } catch (error) {
-    console.error('Error generating static params:', error);
-    return [];
+    console.error("Error generating static params:", error);
+    return markdownParams;
   }
 }
 
@@ -38,18 +39,37 @@ export interface BlogData {
 }
 
 // Generate metadata for SEO
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const resolvedParams = await params;
-  
+
+  // Markdown posts win over DB rows for the same slug.
+  const markdownPost = getPostBySlug(resolvedParams.id);
+  if (markdownPost) {
+    return {
+      title: markdownPost.title,
+      description: markdownPost.excerpt,
+      openGraph: {
+        title: markdownPost.title,
+        description: markdownPost.excerpt,
+        type: "article",
+        publishedTime: markdownPost.date,
+      },
+    };
+  }
+
   try {
     const blog = await prisma.blog.findUnique({
-      where: { id: resolvedParams.id }
+      where: { id: resolvedParams.id },
     });
 
     if (!blog) {
       return {
-        title: 'Blog Not Found',
-        description: 'The requested blog post could not be found.'
+        title: "Blog Not Found",
+        description: "The requested blog post could not be found.",
       };
     }
 
@@ -64,46 +84,67 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     };
   } catch {
     return {
-      title: 'Blog',
-      description: 'Blog post'
+      title: "Blog",
+      description: "Blog post",
     };
   }
 }
 
 // Server component for dynamic blog page
-export default async function BlogReadPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function BlogReadPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const resolvedParams = await params;
   let blog: BlogData | null = null;
-  
-  try {
-    const resolvedParams = await params;
-    const blogData = await prisma.blog.findUnique({
-      where: { id: resolvedParams.id }
-    });
 
-    if (!blogData) {
-      notFound(); // This will show the 404 page
-    }
-
+  // Markdown posts resolve first; everything else falls through to the DB.
+  const markdownPost = getPostBySlug(resolvedParams.id);
+  if (markdownPost) {
     blog = {
-      id: blogData.id,
-      title: blogData.title,
-      author: blogData.author,
-      publishedAt: blogData.publishedAt.toISOString(),
-      readTime: blogData.readTime,
-      tags: blogData.tags,
-      featuredImage: blogData.featuredImage,
-      content: blogData.content
+      id: markdownPost.slug,
+      title: markdownPost.title,
+      author: markdownPost.author,
+      publishedAt: markdownPost.date,
+      readTime: markdownPost.readTime,
+      tags: markdownPost.tags,
+      featuredImage: "",
+      content: markdownPost.content,
     };
+  }
+
+  try {
+    if (!blog) {
+      const blogData = await prisma.blog.findUnique({
+        where: { id: resolvedParams.id },
+      });
+
+      if (!blogData) {
+        notFound(); // This will show the 404 page
+      }
+
+      blog = {
+        id: blogData.id,
+        title: blogData.title,
+        author: blogData.author,
+        publishedAt: blogData.publishedAt.toISOString(),
+        readTime: blogData.readTime,
+        tags: blogData.tags,
+        featuredImage: blogData.featuredImage,
+        content: blogData.content,
+      };
+    }
   } catch (error) {
-    console.error('Error fetching blog:', error);
+    console.error("Error fetching blog:", error);
     notFound();
   }
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
+    return new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
     });
   };
 
@@ -112,97 +153,88 @@ export default async function BlogReadPage({ params }: { params: Promise<{ id: s
   }
 
   return (
-    <article className="max-w-4xl mx-auto px-6 py-12">
-      {/* Navigation */}
-      <div className="mb-8">
-        <Link
-          href="/blog"
-          className="text-primary hover:text-primary/80 font-medium inline-flex items-center gap-2"
-        >
-          ← Back to Blog
-        </Link>
-      </div>
+    <main className="theme-light font-geist min-h-screen bg-background text-foreground">
+      <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20 pb-24 sm:pb-28">
+        {/* Navigation — plain text, like the HTML homepage nav */}
+        <nav className="mb-10 text-center">
+          <Link
+            href="/home"
+            className="text-muted-foreground hover:text-foreground hover:underline underline-offset-4 transition-colors"
+          >
+            home
+          </Link>
+          <span className="text-muted-foreground" aria-hidden>
+            |
+          </span>
+          <Link
+            href="/blog"
+            className="text-muted-foreground hover:text-foreground hover:underline underline-offset-4 transition-colors"
+          >
+            all posts
+          </Link>
+        </nav>
 
-      {/* Header */}
-      <header className="mb-12">
-        {/* Tags */}
-        {blog.tags && blog.tags.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-6">
-            {blog.tags.map((tag, index) => (
-              <span
-                key={index}
-                className="px-3 py-1 bg-primary text-primary-foreground rounded-full text-sm font-medium"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* Title */}
-        <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6 leading-tight">
-          {blog.title}
-        </h1>
-
-        {/* Meta Information */}
-        <div className="flex flex-wrap items-center gap-6 text-muted-foreground mb-8 pb-8 border-b border-border">
-          <div className="flex items-center gap-2">
-            <span>By</span>
-            <span className="font-medium text-foreground">{blog.author}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span>Published</span>
-            <span className="font-medium">{formatDate(blog.publishedAt)}</span>
-          </div>
-          {blog.readTime && (
-            <div className="flex items-center gap-2">
-              <span>{blog.readTime}</span>
+        {/* Header */}
+        <header className="border-b border-border pb-8 sm:pb-10 mb-10 sm:mb-12">
+          {/* Tags */}
+          {blog.tags && blog.tags.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-5">
+              {blog.tags.map((tag, index) => (
+                <span
+                  key={index}
+                  className="px-2 py-0.5 border border-border text-muted-foreground rounded text-xs"
+                >
+                  {tag}
+                </span>
+              ))}
             </div>
+          )}
+
+          {/* Title */}
+          <h1 className="font-newsreader text-3xl sm:text-4xl md:text-5xl font-bold leading-tight tracking-tighter">
+            {blog.title}
+          </h1>
+
+          {/* Meta Information — date only, no byline or read-time */}
+          <div className="text-sm text-muted-foreground mt-5">
+            <time>{formatDate(blog.publishedAt)}</time>
+          </div>
+
+          {/* Featured Image */}
+          {blog.featuredImage && (
+            <div className="mt-8">
+              <img
+                src={blog.featuredImage}
+                alt={blog.title}
+                className="w-full h-64 md:h-96 object-cover rounded-lg border border-border"
+              />
+            </div>
+          )}
+        </header>
+
+        {/* Content */}
+        <div className="blog-prose">
+          {blog.content ? (
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+              {blog.content}
+            </ReactMarkdown>
+          ) : (
+            <p className="text-muted-foreground italic">
+              No content available for this blog post.
+            </p>
           )}
         </div>
 
-        {/* Featured Image */}
-        {blog.featuredImage && (
-          <div className="mb-12">
-            <img
-              src={blog.featuredImage}
-              alt={blog.title}
-              className="w-full h-64 md:h-96 object-cover rounded-lg shadow-lg"
-            />
-          </div>
-        )}
-      </header>
-
-      {/* Content */}
-      <div className="prose prose-lg dark:prose-invert max-w-none">
-        {blog.content ? (
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>
-            {blog.content}
-          </ReactMarkdown>
-        ) : (
-          <p className="text-muted-foreground italic">No content available for this blog post.</p>
-        )}
-      </div>
-
-      {/* Footer */}
-      <footer className="mt-16 pt-8 border-t border-border">
-        <div className="flex justify-between items-center">
-          <div>
-            <p className="text-sm text-muted-foreground">
-              Published by <span className="font-medium text-foreground">{blog.author}</span>
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {formatDate(blog.publishedAt)}
-            </p>
-          </div>
+        {/* Footer — plain text link back to the index */}
+        <footer className="mt-16 pt-8 border-t border-border text-center">
           <Link
             href="/blog"
-            className="bg-secondary text-secondary-foreground px-4 py-2 rounded-md hover:bg-secondary/80 transition-colors"
+            className="text-muted-foreground hover:text-foreground hover:underline underline-offset-4 transition-colors"
           >
-            More Posts
+            all posts
           </Link>
-        </div>
-      </footer>
-    </article>
+        </footer>
+      </article>
+    </main>
   );
 }

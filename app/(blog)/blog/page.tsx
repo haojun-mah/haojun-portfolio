@@ -1,8 +1,8 @@
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { BlogData } from "./create/types";
 import { prisma } from "@/app/lib/prisma";
+import { getAllPosts, MarkdownPost } from "@/lib/posts";
 import { Metadata } from "next";
 
 // Enable caching for better performance
@@ -23,10 +23,23 @@ interface BlogListItem extends BlogData {
   id: string;
 }
 
+function markdownToListItem(post: MarkdownPost): BlogListItem {
+  return {
+    id: post.slug,
+    title: post.title,
+    author: post.author,
+    publishedAt: post.date,
+    readTime: post.readTime,
+    tags: post.tags,
+    featuredImage: "",
+    content: post.content,
+  };
+}
+
 // Server component - no useState, useEffect needed
 export default async function BlogList() {
   let blogs: BlogListItem[] = [];
-  let error = '';
+  let error = "";
 
   try {
     // Fetch blogs with optimized query
@@ -42,7 +55,7 @@ export default async function BlogList() {
         content: true,
       },
       orderBy: {
-        publishedAt: 'desc'
+        publishedAt: "desc",
       },
       // Add pagination if you have many blogs
       // take: 20,
@@ -56,156 +69,108 @@ export default async function BlogList() {
       readTime: blog.readTime,
       tags: blog.tags,
       featuredImage: blog.featuredImage,
-      content: blog.content
+      content: blog.content,
     }));
   } catch (err) {
-    console.error('Error fetching blogs:', err);
-    error = 'Failed to load blogs. Please try again later.';
+    console.error("Error fetching blogs:", err);
+    error = "Failed to load blogs. Please try again later.";
   }
 
-  const getExcerpt = (content: string): string => {
-    if (!content) return 'No preview available...';
-    
-    // Simple basic text extraction from markdown string
-    // remove markdown image links
-    let plainText = content.replace(/!\[.*?\]\(.*?\)/g, '');
-    // remove standard links
-    plainText = plainText.replace(/\[(.*?)\]\(.*?\)/g, '$1');
-    // remove markdown headers
-    plainText = plainText.replace(/#+\s/g, '');
-    // remove bold/italic
-    plainText = plainText.replace(/(\*|_)/g, '');
-    
-    plainText = plainText.trim();
-
-    return plainText.length > 150 
-        ? plainText.substring(0, 150) + '...'
-        : plainText || 'No preview available...';
-  };
+  // Merge in Markdown-file posts; the DB failure above doesn't hide them.
+  const mdPosts = getAllPosts().map(markdownToListItem);
+  blogs = [...mdPosts, ...blogs].sort(
+    (a, b) =>
+      new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
+  );
 
   const formatDate = (dateString: string): string => {
     try {
-      return new Date(dateString).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
+      return new Date(dateString).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
       });
     } catch {
-      return 'Invalid date';
+      return "Invalid date";
     }
   };
 
-  if (error) {
+  const getExcerpt = (content: string): string => {
+    if (!content) return "No preview available";
+
+    // Plain-text teaser from the markdown body: strip images, links,
+    // headings, emphasis, then cap the length.
+    let plainText = content.replace(/!\[.*?\]\(.*?\)/g, "");
+    plainText = plainText.replace(/\[(.*?)\]\(.*?\)/g, "$1");
+    plainText = plainText.replace(/#+\s/g, "");
+    plainText = plainText.replace(/(\*|_|`)/g, "");
+    plainText = plainText.replace(/\s+/g, " ").trim();
+
+    return plainText.length > 160
+      ? plainText.substring(0, 160) + "..."
+      : plainText || "No preview available";
+  };
+
+  // Only block on the DB error when there is nothing else to show.
+  if (error && blogs.length === 0) {
     return (
-      <div className="max-w-6xl mx-auto px-6 py-12">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-foreground mb-8">Blog</h1>
-          <p className="text-destructive">{error}</p>
+      <main className="theme-light font-geist min-h-screen bg-background text-foreground">
+        <div className="max-w-7xl px-4 sm:px-6 mx-auto pt-16 sm:pt-20 pb-12 sm:pb-16">
+          <h1 className="font-newsreader text-3xl sm:text-4xl md:text-5xl font-bold tracking-tighter">
+            My Ramblings
+          </h1>
+          <p className="text-destructive mt-4">{error}</p>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-12">
+    <main className="theme-light font-geist min-h-screen bg-background text-foreground">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20 pb-24 sm:pb-28">
+        {/* Back link, plain text like the HTML homepage nav */}
+        <nav className="mb-10 text-center">
+          <Link
+            href="/home"
+            className="text-muted-foreground hover:text-foreground hover:underline underline-offset-4 transition-colors"
+          >
+            home
+          </Link>
+        </nav>
+
         {/* Header */}
-        <div className="flex justify-between items-center mb-12">
+        <header className="border-b border-border pb-8 sm:pb-10">
+          <h1 className="font-newsreader text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight tracking-tighter text-left">
+            My Ramblings
+          </h1>
+        </header>
+
+        {/* Post list — one article per line, title over a faded teaser */}
+        {blogs.length === 0 ? (
+          <div className="py-12" />
+        ) : (
           <div>
-            <h1 className="text-4xl font-bold text-foreground mb-4">Blog</h1>
-            <p className="text-muted-foreground text-lg">
-              Hao Jun&apos;s Ramblings and Thoughts
-            </p>
-          </div>
-        </div>
-
-      {/* Blog Count */}
-      <div className="mb-8">
-        <p className="text-muted-foreground">
-          {blogs.length} {blogs.length === 1 ? 'post' : 'posts'} published
-        </p>
-      </div>
-
-      {/* Blog Grid */}
-      {blogs.length === 0 ? (
-        <div className="text-center py-12">
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {blogs.map((blog) => (
-            <article
-              key={blog.id}
-              className="bg-card rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow group"
-            >
-              {/* Featured Image */}
-              {blog.featuredImage && (
-                <div className="relative h-48 bg-muted overflow-hidden">
-                  <Image
-                    src={blog.featuredImage}
-                    alt={blog.title}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-300"
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  />
-                </div>
-              )}
-
-              {/* Content */}
-              <div className="p-6">
-                {/* Tags */}
-                {blog.tags && blog.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mb-3">
-                    {blog.tags.slice(0, 3).map((tag, index) => (
-                      <span
-                        key={index}
-                        className="px-2 py-1 bg-primary text-primary-foreground rounded text-xs font-medium"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                    {blog.tags.length > 3 && (
-                      <span className="px-2 py-1 bg-muted text-muted-foreground rounded text-xs">
-                        +{blog.tags.length - 3} more
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                {/* Title */}
-                <h2 className="text-xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
-                  <Link href={`/blog/${blog.id}`}>
+            {blogs.map((blog) => (
+              <article
+                key={blog.id}
+                className="group border-b border-border py-6 sm:py-8"
+              >
+                <h2 className="font-newsreader text-xl sm:text-2xl font-semibold tracking-tight">
+                  <Link
+                    href={`/blog/${blog.id}`}
+                    className="hover:text-primary hover:underline underline-offset-4 decoration-border transition-colors"
+                  >
                     {blog.title}
                   </Link>
                 </h2>
-
-                {/* Excerpt */}
-                <p className="text-muted-foreground text-sm leading-relaxed mb-4 whitespace-pre-wrap">
+                <p className="text-muted-foreground text-sm sm:text-base leading-relaxed mt-2 excerpt-fade">
                   {getExcerpt(blog.content)}
                 </p>
-
-                {/* Meta Information */}
-                <div className="flex items-center justify-between text-sm text-muted-foreground">
-                  <div className="flex items-center gap-4">
-                    <span>By {blog.author}</span>
-                    {blog.readTime && <span>{blog.readTime}</span>}
-                  </div>
-                  <span>{formatDate(blog.publishedAt)}</span>
-                </div>
-
-                {/* Read More Link */}
-                <div className="mt-4">
-                  <Link
-                    href={`/blog/${blog.id}`}
-                    className="text-primary hover:text-primary/80 font-medium text-sm inline-flex items-center gap-1"
-                  >
-                    Read more 
-                    <span className="group-hover:translate-x-1 transition-transform">→</span>
-                  </Link>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
-    </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </main>
   );
 }

@@ -19,18 +19,34 @@ export default function Navbar() {
       <TooltipProvider>
         <Dock className="z-50 pointer-events-auto relative mx-auto flex min-h-full h-full items-center px-2 sm:px-3 md:px-4 bg-background [box-shadow:0_0_0_1px_rgba(0,0,0,.03),0_2px_4px_rgba(0,0,0,.05),0_12px_24px_rgba(0,0,0,.05)] transform-gpu dark:[border:1px_solid_rgba(255,255,255,.1)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff1f_inset] min-w-fit w-auto max-w-full rounded-2xl sm:rounded-3xl transition-all duration-300 hover:scale-105">
           {DATA.navbar.map((item) => (
-            <DockIcon key={item.href}>
+            <DockIcon
+              key={item.href}
+              className={item.disabled ? "cursor-default" : undefined}
+            >
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Link
-                    href={item.href}
-                    className={cn(
-                      buttonVariants({ variant: "ghost", size: "icon" }),
-                      "size-10 sm:size-12 md:size-14 flex-shrink-0 transition-all duration-200 hover:scale-110 active:scale-95"
-                    )}
-                  >
-                    <item.icon className="size-4 sm:size-5 md:size-6" />
-                  </Link>
+                  {item.disabled ? (
+                    <button
+                      type="button"
+                      aria-disabled="true"
+                      className={cn(
+                        buttonVariants({ variant: "ghost", size: "icon" }),
+                        "size-10 sm:size-12 md:size-14 flex-shrink-0 cursor-default opacity-50 transition-all duration-200 hover:bg-transparent hover:text-inherit",
+                      )}
+                    >
+                      <item.icon className="size-4 sm:size-5 md:size-6" />
+                    </button>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      className={cn(
+                        buttonVariants({ variant: "ghost", size: "icon" }),
+                        "size-10 sm:size-12 md:size-14 flex-shrink-0 transition-all duration-200 hover:scale-110 active:scale-95",
+                      )}
+                    >
+                      <item.icon className="size-4 sm:size-5 md:size-6" />
+                    </Link>
+                  )}
                 </TooltipTrigger>
                 <TooltipContent>
                   <p>{item.label}</p>
@@ -38,7 +54,10 @@ export default function Navbar() {
               </Tooltip>
             </DockIcon>
           ))}
-          <Separator orientation="vertical" className="h-8 sm:h-10 md:h-12 flex-shrink-0 mx-1" />
+          <Separator
+            orientation="vertical"
+            className="h-8 sm:h-10 md:h-12 flex-shrink-0 mx-1"
+          />
           {Object.entries(DATA.contact.social)
             .filter(([, social]) => social.navbar)
             .map(([name, social]) => (
@@ -49,7 +68,7 @@ export default function Navbar() {
                       href={social.url}
                       className={cn(
                         buttonVariants({ variant: "ghost", size: "icon" }),
-                        "size-10 sm:size-12 md:size-14 flex-shrink-0 transition-all duration-200 hover:scale-110 active:scale-95"
+                        "size-10 sm:size-12 md:size-14 flex-shrink-0 transition-all duration-200 hover:scale-110 active:scale-95",
                       )}
                     >
                       <social.icon className="size-4 sm:size-5 md:size-6" />
@@ -61,7 +80,10 @@ export default function Navbar() {
                 </Tooltip>
               </DockIcon>
             ))}
-          <Separator orientation="vertical" className="h-8 sm:h-10 md:h-12 py-2 flex-shrink-0 mx-1" />
+          <Separator
+            orientation="vertical"
+            className="h-8 sm:h-10 md:h-12 py-2 flex-shrink-0 mx-1"
+          />
           <DockIcon>
             <Tooltip>
               <TooltipTrigger asChild>
