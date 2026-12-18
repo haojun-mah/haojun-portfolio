@@ -2,6 +2,22 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 import { isAuthenticated } from "@/app/lib/auth";
 import { draftDate, isDraftDate } from "@/app/lib/blogStatus";
+import type { BlogData } from "@/app/(blog)/blog/create/types";
+
+// The client's BlogData has no status field; drafts travel as status:"draft"
+// alongside it in the JSON blob.
+type BlogPayload = BlogData & { status?: string };
+
+// Bad/missing dates fall back to now instead of throwing a 500. An epoch
+// date means the post was saved as a draft; publishing without an explicit
+// date publishes it now.
+function safeDate(value: unknown, fallback: Date): Date {
+  const d = new Date(value as string);
+  if (Number.isNaN(d.getTime()) || d.getTime() === 0) {
+    return fallback;
+  }
+  return d;
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -25,7 +41,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const blogData = JSON.parse(blogDataString);
+    const blogData: BlogPayload = JSON.parse(blogDataString);
 
     // Validate required fields
     if (!blogData.title || !blogData.author) {
@@ -42,7 +58,9 @@ export async function POST(request: NextRequest) {
       data: {
         title: blogData.title,
         author: blogData.author,
-        publishedAt: isDraft ? draftDate() : new Date(blogData.publishedAt),
+        publishedAt: isDraft
+          ? draftDate()
+          : safeDate(blogData.publishedAt, new Date()),
         readTime: blogData.readTime || "5 min read",
         tags: blogData.tags || [],
         featuredImage: blogData.featuredImage || "",
@@ -105,7 +123,7 @@ export async function GET(request: NextRequest) {
 
       const visible = blogs.map((blog) =>
         authenticated && isDraftDate(blog.publishedAt)
-          ? { ...blog, title: `${blog.title} (draft)` }
+          ? { ...blog, isDraft: true }
           : blog,
       );
 

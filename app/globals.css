@@ -126,15 +126,15 @@ html:has(.theme-light) {
    (the blog's editorial serif), chrome is JetBrains Mono. The writing
    surface is a plain textarea with a comfortable measure and visible caret. */
 .font-editor-serif {
-  font-family: var(--font-editor-newsreader), "Times New Roman", Times, ui-serif, Georgia, serif;
+  font-family: var(--font-newsreader), "Times New Roman", Times, ui-serif, Georgia, serif;
 }
 
 .font-editor-mono {
-  font-family: var(--font-editor-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-editor-plex), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .editor-textarea {
-  font-family: var(--font-editor-newsreader), "Times New Roman", Times, ui-serif, Georgia, serif;
+  font-family: var(--font-newsreader), "Times New Roman", Times, ui-serif, Georgia, serif;
   font-size: 1.25rem;
   line-height: 1.75;
   caret-color: var(--foreground);
@@ -155,11 +155,11 @@ html:has(.theme-light) {
 }
 
 .font-editor input {
-  font-family: var(--font-editor-newsreader), "Times New Roman", Times, serif;
+  font-family: var(--font-newsreader), "Times New Roman", Times, serif;
 }
 
 .font-editor input[type="date"] {
-  font-family: var(--font-editor-jetbrains), ui-monospace, monospace;
+  font-family: var(--font-editor-plex), ui-monospace, monospace;
 }
 
 .font-geist {

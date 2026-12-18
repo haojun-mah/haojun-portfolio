@@ -68,6 +68,8 @@ export default function WritingsEditor({ initialPost }: WritingsEditorProps) {
   const [post, setPost] = useState<EditorPost>(initialPost);
   const [slug, setSlug] = useState(slugify(initialPost.title));
   const [slugLocked, setSlugLocked] = useState(initialPost.id !== null);
+  // The DB identifies writings by id; the slug is display-only (derived from
+  // the title, editable for future URL use) and is never sent to the API.
   const [status, setStatus] = useState<"draft" | "published">(
     initialPost.isDraft ? "draft" : "published",
   );
@@ -102,17 +104,6 @@ export default function WritingsEditor({ initialPost }: WritingsEditorProps) {
     };
     window.addEventListener("beforeunload", handler);
     return () => window.removeEventListener("beforeunload", handler);
-  }, [saveState]);
-
-  // Warn before in-app navigation too.
-  useEffect(() => {
-    const handler = () => {
-      if (saveState === "dirty" || saveState === "error") {
-        return ""; // triggers the browser's leave-confirmation
-      }
-      return undefined;
-    };
-    window.onbeforeunload = handler as never;
   }, [saveState]);
 
   const insertMarkdown = useCallback(
@@ -581,8 +572,6 @@ export default function WritingsEditor({ initialPost }: WritingsEditorProps) {
         </Link>
         <span className="font-editor-mono text-[10px] uppercase tracking-wider opacity-40">
           {status === "draft" ? "draft" : "published"}
-          {" · "}
-          {slug || "no-slug"}
         </span>
       </div>
     </div>

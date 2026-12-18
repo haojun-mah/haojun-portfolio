@@ -3,6 +3,22 @@ import { prisma } from "../../../lib/prisma";
 import { isAuthenticated } from "../../../lib/auth";
 import { draftDate, isDraftDate } from "../../../lib/blogStatus";
 
+// Bad/missing dates fall back to the existing value instead of throwing a 500.
+function safeDate(value: unknown, fallback: Date): Date {
+  const d = new Date(value as string);
+  return Number.isNaN(d.getTime()) ? fallback : d;
+}
+
+// Resolving the date when publishing: an absent/invalid/epoch date means
+// "publish now" for a draft, or "keep the existing date" for a live post.
+function publishDate(value: unknown, existing: Date): Date {
+  const d = new Date(value as string);
+  if (Number.isNaN(d.getTime()) || d.getTime() === 0) {
+    return isDraftDate(existing) ? new Date() : existing;
+  }
+  return d;
+}
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
@@ -74,7 +90,7 @@ export async function PATCH(
         author: body.author,
         publishedAt: isDraft
           ? draftDate()
-          : new Date(body.publishedAt ?? existing.publishedAt),
+          : publishDate(body.publishedAt, existing.publishedAt),
         readTime: body.readTime || existing.readTime,
         tags: Array.isArray(body.tags) ? body.tags : existing.tags,
         featuredImage:
