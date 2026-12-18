@@ -226,17 +226,21 @@ export default function WritingsEditor({ initialPost }: WritingsEditorProps) {
 
       const res = await fetch(
         isExisting ? `/api/blogs/${initialPost.id}` : "/api/blogs",
-        {
-          method: isExisting ? "PATCH" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: isExisting
-            ? JSON.stringify(payload)
-            : (() => {
-                const fd = new FormData();
-                fd.append("blogData", JSON.stringify(payload));
-                return fd;
-              })(),
-        },
+        (() => {
+          // POST takes FormData {blogData} (route parses request.formData());
+          // PATCH takes JSON. Sending the JSON header on POST made the route
+          // reject the body before parsing.
+          if (isExisting) {
+            return {
+              method: "PATCH" as const,
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            };
+          }
+          const fd = new FormData();
+          fd.append("blogData", JSON.stringify(payload));
+          return { method: "POST" as const, body: fd };
+        })(),
       );
 
       const data = await res.json();
@@ -462,7 +466,13 @@ export default function WritingsEditor({ initialPost }: WritingsEditorProps) {
                 node: (
                   <input
                     type="date"
-                    value={post.publishedAt.slice(0, 10)}
+                    // Drafts carry an epoch sentinel internally; showing 1970-01-01
+                    // would just confuse the owner, so surface today instead.
+                    value={
+                      post.publishedAt.startsWith("1970-01-01")
+                        ? new Date().toISOString().slice(0, 10)
+                        : post.publishedAt.slice(0, 10)
+                    }
                     onChange={(e) =>
                       setField("publishedAt", e.target.value || new Date().toISOString())
                     }
