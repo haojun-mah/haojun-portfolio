@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/app/lib/prisma";
 import { getAllPosts, getPostBySlug } from "@/lib/posts";
+import { isDraftDate } from "@/app/lib/blogStatus";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -120,7 +121,8 @@ export default async function BlogReadPage({
         where: { id: resolvedParams.id },
       });
 
-      if (!blogData) {
+      // Drafts (publishedAt = epoch) stay hidden from the public read page.
+      if (!blogData || isDraftDate(blogData.publishedAt)) {
         notFound(); // This will show the 404 page
       }
 
@@ -191,7 +193,7 @@ export default async function BlogReadPage({
           )}
 
           {/* Title */}
-          <h1 className="font-newsreader text-3xl sm:text-4xl md:text-5xl font-bold leading-tight tracking-tighter">
+          <h1 className="font-newsreader text-2xl sm:text-3xl md:text-4xl font-bold leading-tight tracking-tighter">
             {blog.title}
           </h1>
 

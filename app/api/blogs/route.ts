@@ -1,7 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
-import { BlogData } from "../../(blog)/blog/create/types";
-import { prisma } from "../../lib/prisma";
-import { isAuthenticated } from "../../lib/auth";
+import { prisma } from "@/app/lib/prisma";
+import { isAuthenticated } from "@/app/lib/auth";
+import { draftDate, isDraftDate } from "@/app/lib/blogStatus";
+import type { BlogData } from "@/app/(blog)/blog/create/types";
+
+// The client's BlogData has no status field; drafts travel as status:"draft"
+// alongside it in the JSON blob.
+type BlogPayload = BlogData & { status?: string };
+
+// Bad/missing dates fall back to now instead of throwing a 500. An epoch
+// date means the post was saved as a draft; publishing without an explicit
+// date publishes it now.
+function safeDate(value: unknown, fallback: Date): Date {
+  const d = new Date(value as string);
+  if (Number.isNaN(d.getTime()) || d.getTime() === 0) {
+    return fallback;
+  }
+  return d;
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -25,7 +41,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const blogData: BlogData = JSON.parse(blogDataString);
+    const blogData: BlogPayload = JSON.parse(blogDataString);
 
     // Validate required fields
     if (!blogData.title || !blogData.author) {
@@ -35,11 +51,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Draft flag: server-derived so the client can't forge a published date.
+    const isDraft = blogData.status === "draft";
+
     const createdBlog = await prisma.blog.create({
       data: {
         title: blogData.title,
         author: blogData.author,
-        publishedAt: new Date(blogData.publishedAt),
+        publishedAt: isDraft
+          ? draftDate()
+          : safeDate(blogData.publishedAt, new Date()),
         readTime: blogData.readTime || "5 min read",
         tags: blogData.tags || [],
         featuredImage: blogData.featuredImage || "",
@@ -71,9 +92,10 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
+    const authenticated = await isAuthenticated();
 
     if (id) {
-      // Get specific blog by ID
+      // Get specific blog by ID. Drafts (publishedAt = epoch) stay admin-only.
       const blog = await prisma.blog.findUnique({
         where: { id: id },
       });
@@ -82,18 +104,32 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: "Blog not found" }, { status: 404 });
       }
 
+      if (!authenticated && isDraftDate(blog.publishedAt)) {
+        return NextResponse.json(
+          { error: "Blog not found" },
+          { status: 404 },
+        );
+      }
+
       return NextResponse.json({ blog });
     } else {
-      // Get all blogs for listing
+      // Get all blogs for listing; admins also see drafts.
       const blogs = await prisma.blog.findMany({
+        where: authenticated ? undefined : { publishedAt: { gt: new Date(0) } },
         orderBy: {
           publishedAt: "desc",
         },
       });
 
+      const visible = blogs.map((blog) =>
+        authenticated && isDraftDate(blog.publishedAt)
+          ? { ...blog, isDraft: true }
+          : blog,
+      );
+
       return NextResponse.json({
-        blogs: blogs,
-        count: blogs.length,
+        blogs: visible,
+        count: visible.length,
       });
     }
   } catch (error) {
@@ -137,7 +173,7 @@ export async function DELETE(request: NextRequest) {
 
     // Note: For Vercel Blob we could parse the markdown string to find images
     // and delete them via @vercel/blob del() function, but for now we simply
-    // delete the Postgres record to avoid unnecessary complexity/accidental deletions.
+    // delete the record to avoid unnecessary complexity/accidental deletions.
 
     // Delete the blog
     await prisma.blog.delete({
@@ -158,3 +194,4 @@ export async function DELETE(request: NextRequest) {
     );
   }
 }
+
