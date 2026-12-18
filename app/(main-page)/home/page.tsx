@@ -67,7 +67,7 @@ export default async function Home() {
           <div className="grid lg:grid-cols-2 items-center gap-8 lg:gap-12">
             {/* Hero Content - Left Side */}
             <div className="space-y-4 sm:space-y-6">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold leading-tight">
                 Hello! I&apos;m <span className="text-primary">Hao Jun</span>
                 <br />
               </h1>
@@ -135,7 +135,7 @@ export default async function Home() {
 
       {/* Work Experience */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex min-h-0 flex-col gap-y-4 sm:gap-y-6">
-        <h2 className="text-2xl sm:text-3xl font-bold tracking-tighter lg:text-4xl xl:text-5xl">
+        <h2 className="text-xl sm:text-2xl font-bold tracking-tighter lg:text-3xl xl:text-4xl">
           Work Experience
         </h2>
         {workExperience.map((work, id) => (
@@ -172,7 +172,7 @@ export default async function Home() {
 
       {/* Education */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex min-h-0 flex-col gap-y-4 sm:gap-y-6">
-        <h2 className="text-2xl sm:text-3xl font-bold tracking-tighter lg:text-4xl xl:text-5xl">
+        <h2 className="text-xl sm:text-2xl font-bold tracking-tighter lg:text-3xl xl:text-4xl">
           Education
         </h2>
         {educationData.map((education, id) => (
@@ -199,7 +199,7 @@ export default async function Home() {
       <div className="space-y-6 sm:space-y-8 w-full py-8 sm:py-12 px-4 sm:px-6">
         <div className="flex flex-col items-center justify-center space-y-4 sm:space-y-6 text-center">
           <div className="space-y-3 sm:space-y-4">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tighter lg:text-4xl xl:text-5xl">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tighter lg:text-3xl xl:text-4xl">
               Tech Stack I work with
             </h2>
             <p className="text-muted-foreground text-sm sm:text-base md:text-lg lg:text-base xl:text-lg px-4">
@@ -216,7 +216,7 @@ export default async function Home() {
       <div className="space-y-6 sm:space-y-8 w-full py-8 sm:py-12 px-4 sm:px-6">
         <div className="flex flex-col items-center justify-center space-y-4 sm:space-y-6 text-center">
           <div className="space-y-3 sm:space-y-4">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tighter lg:text-4xl xl:text-5xl">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tighter lg:text-3xl xl:text-4xl">
               Check out my latest projects
             </h2>
             <p className="text-muted-foreground text-sm sm:text-base md:text-lg lg:text-base xl:text-lg px-4">
@@ -245,7 +245,7 @@ export default async function Home() {
       {/* CTA */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 mb-16 sm:mb-20">
         <div className="bg-gradient-to-br from-primary/10 via-transparent to-secondary/10 border border-border rounded-2xl p-6 sm:p-8 lg:p-10 text-center">
-          <h2 className="text-2xl sm:text-3xl font-bold">
+          <h2 className="text-xl sm:text-2xl font-bold">
             Let&apos;s build something great
           </h2>
           <p className="text-muted-foreground mt-2 text-sm sm:text-base">

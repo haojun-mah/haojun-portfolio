@@ -44,6 +44,10 @@ export default async function BlogList() {
   try {
     // Fetch blogs with optimized query
     const blogData = await prisma.blog.findMany({
+      where: {
+        // Drafts (publishedAt = epoch) never appear on the public listing.
+        publishedAt: { gt: new Date(0) },
+      },
       select: {
         id: true,
         title: true,
@@ -131,7 +135,7 @@ export default async function BlogList() {
 
         {/* Header */}
         <header className="border-b border-border pb-8 sm:pb-10">
-          <h1 className="font-newsreader text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight tracking-tighter text-left">
+          <h1 className="font-newsreader text-2xl sm:text-3xl md:text-4xl font-bold leading-tight tracking-tighter text-left">
             My Ramblings
           </h1>
         </header>
@@ -148,7 +152,7 @@ export default async function BlogList() {
                 key={blog.id}
                 className="group border-b border-border py-6 sm:py-8"
               >
-                <h2 className="font-newsreader text-xl sm:text-2xl font-semibold tracking-tight">
+                <h2 className="font-newsreader text-lg sm:text-xl font-semibold tracking-tight">
                   <Link
                     href={`/blog/${blog.id}`}
                     className="hover:text-primary hover:underline underline-offset-4 decoration-border transition-colors"
@@ -156,7 +160,7 @@ export default async function BlogList() {
                     {blog.title}
                   </Link>
                 </h2>
-                <p className="text-muted-foreground text-sm sm:text-base leading-relaxed mt-2 excerpt-fade">
+                <p className="text-muted-foreground text-sm leading-relaxed mt-2 excerpt-fade">
                   {getExcerpt(blog.content)}
                 </p>
               </article>

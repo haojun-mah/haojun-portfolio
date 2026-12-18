@@ -83,31 +83,31 @@
 html:has(.theme-light) {
   color-scheme: light;
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.32 0.015 260);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.32 0.015 260);
+  --primary: oklch(0.32 0.015 260);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
+  --secondary-foreground: oklch(0.32 0.015 260);
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.556 0 0);
   --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --accent-foreground: oklch(0.32 0.015 260);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: hsl(210 40% 98%);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: oklch(0.32 0.015 260);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
   --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-foreground: oklch(0.32 0.015 260);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.97 0 0);
@@ -121,29 +121,73 @@ html:has(.theme-light) {
   font-family: var(--font-newsreader), "Times New Roman", Times, ui-serif, Georgia, serif;
 }
 
+/* ── Writing desk (/write) — the brutalist editor ────────────────────────
+   Scoped so the rest of the site never sees it. Prose face is Newsreader
+   (the blog's editorial serif), chrome is JetBrains Mono. The writing
+   surface is a plain textarea with a comfortable measure and visible caret. */
+.font-editor-serif {
+  font-family: var(--font-editor-newsreader), "Times New Roman", Times, ui-serif, Georgia, serif;
+}
+
+.font-editor-mono {
+  font-family: var(--font-editor-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.editor-textarea {
+  font-family: var(--font-editor-newsreader), "Times New Roman", Times, ui-serif, Georgia, serif;
+  font-size: 1.25rem;
+  line-height: 1.75;
+  caret-color: var(--foreground);
+  max-width: 72ch;
+}
+
+.editor-page ::selection {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.editor-preview {
+  max-width: 72ch;
+}
+
+.editor-page .blog-prose {
+  font-size: 1.0625rem;
+}
+
+.font-editor input {
+  font-family: var(--font-editor-newsreader), "Times New Roman", Times, serif;
+}
+
+.font-editor input[type="date"] {
+  font-family: var(--font-editor-jetbrains), ui-monospace, monospace;
+}
+
 .font-geist {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Blog pages mirror the hand-written HTML homepage: Times New Roman, 15px,
    1.5 line-height. Applied inside .theme-light so the rest of the site keeps
-   its own faces. Headings stay flush left (per owner). */
+   its own faces. Headings stay flush left (per owner).
+   Softened per owner (2026-12-18): ink pulled down from near-black to a
+   slate-ish tone (still ≥ 7:1 on white), body dropped to 14.5px, and the
+   prose spacing opened up between paragraphs and before headings. */
 .theme-light .font-geist {
   font-family: "Times New Roman", Times, serif;
-  font-size: 0.9375rem;
+  font-size: 0.90625rem;
 }
 
 /* Article body. @tailwindcss/typography is not registered in this Tailwind 4
    setup, so the markdown stream gets explicit rules built on the site tokens. */
 .blog-prose {
   font-family: "Times New Roman", Times, serif;
-  font-size: 0.9375rem;
-  line-height: 1.5;
+  font-size: 0.90625rem;
+  line-height: 1.65;
   color: var(--foreground);
 }
 
 .blog-prose > * + * {
-  margin-top: 1.25em;
+  margin-top: 1.5em;
 }
 
 .blog-prose h1,
@@ -154,24 +198,24 @@ html:has(.theme-light) {
   font-weight: 700;
   letter-spacing: normal;
   line-height: 1.3;
-  margin-top: 1.5em;
-  margin-bottom: 0.5em;
+  margin-top: 2.25em;
+  margin-bottom: 0.6em;
 }
 
 .blog-prose h1 {
-  font-size: 2rem;
-}
-
-.blog-prose h2 {
   font-size: 1.75rem;
 }
 
+.blog-prose h2 {
+  font-size: 1.5rem;
+}
+
 .blog-prose h3 {
-  font-size: 1.375rem;
+  font-size: 1.25rem;
 }
 
 .blog-prose h4 {
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
 }
 
 .blog-prose a {
@@ -262,7 +306,7 @@ html:has(.theme-light) {
 .blog-prose table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9375rem;
+  font-size: 0.90625rem;
 }
 
 .blog-prose th,
